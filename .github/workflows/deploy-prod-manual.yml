@@ -1,0 +1,27 @@
+name: Deploy Prod (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      image-tag:
+        description: "Commit SHA to deploy (copy from a pr-merged.yml build run)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    uses: walterdmt88-taskmanager/proops2026-cicd-platform/.github/workflows/reusable-deploy.yml@v4.0.1
+    with:
+      image-tag: ${{ inputs.image-tag }}
+      environment: prod  # required reviewers on this GitHub Environment pause the run for approval
+      service-name: "task-service"
+      ecr-repository: "taskmanager/task-service"
+      aws-role-arn: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+      aws-region: "ap-southeast-1"
+      secret-name: "task-svc-secret"
+      secret-literals: >-
+        --from-literal=DATABASE_URL=postgresql://dummy:dummy@localhost:5432/dummy
+        --from-literal=REDIS_URL=redis://localhost:6379
